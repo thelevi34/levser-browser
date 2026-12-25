@@ -2,7 +2,7 @@
 
 <h1 align="center">Levser Browser</h1>
 
-<p align="center"><b>An ultra-fast, low-RAM Windows 10/11 web browser written in Rust — powered by Brave's <code>adblock-rust</code> and full Chrome Web Store extensions support.</b></p>
+<p align="center"><b>An ultra-fast, low-RAM Windows 10/11 web browser written in Rust — with built-in Rust ad blocking (<code>adblock-rust</code>) and full Chrome Web Store extensions support.</b></p>
 
 <p align="center">
   <img src="screenshot/home-en.png" width="88%" alt="Levser Browser New Tab Page">
@@ -97,6 +97,6 @@ cargo test -p levser
 Drop any Adblock Plus / EasyList / EasyPrivacy `.txt` filter file into:
 `%LOCALAPPDATA%\Levser\adblock\` (or `data\adblock\` in Portable mode). Levser automatically compiles and caches a fast `engine.dat` binary snapshot on next launch.
 
-## Credits & License
+## License
 
-Licensed under the [MIT License](LICENSE). Built in Rust on top of the open-source [Madify](https://github.com/madriztra/Madify-Source) browser foundation (MIT) and Brave's [`adblock-rust`](https://github.com/brave/adblock-rust) engine (MPL-2.0).
+Licensed under the [MIT License](LICENSE). Uses [`adblock-rust`](https://github.com/brave/adblock-rust) (MPL-2.0) for ad and tracker blocking.

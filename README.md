@@ -34,48 +34,49 @@
 
 ---
 
-## Brave vs Levser Browser (Real Benchmark)
+## Levser vs Brave vs Google Chrome (Real Benchmark)
 
-Measured side-by-side on the **same machine** with isolated clean profiles (`--user-data-dir=<temp>` for Brave, `LEVSER_DATA=<temp>` for Levser), counting **every process in the entire process tree** (including all Chromium / WebView2 GPU, network, and renderer child processes):
+Measured side-by-side on the **same machine** with isolated clean profiles (`LEVSER_DATA=<temp>` for Levser, `--user-data-dir=<temp>` for Brave and Chrome), counting **every process in the entire process tree** (including all Chromium / WebView2 GPU, network, and renderer child processes):
 
 > **Test Environment:** Windows 11 Home (Build 26300) · AMD Ryzen 5 5600 (6-Core) · 16 GB RAM  
-> **Versions Tested:** **Levser Browser v1.0.0** vs **Brave Browser v159.1.101.68**  
+> **Versions Tested:** **Levser Browser v1.0.0** vs **Brave v159.1.101.68** vs **Google Chrome v159.0.8154.113**  
 > **Test Page:** `https://en.wikipedia.org/wiki/Rust_(programming_language)`
 
 ### Performance & Memory Benchmark
 
-| Metric | **Levser Browser v1.0.0** | **Brave Browser v159.1.101.68** | Comparison |
-| :--- | :---: | :---: | :--- |
-| **App Disk Footprint** | **3.98 MB** *(reuses Windows WebView2\*)* | **1,113.4 MB** (`1.11 GB`) | **~278× smaller** app binary |
-| **Offline Installer Size** | **4.60 MB** (`LevserBrowserSetup.exe`) | ~1.5 MB online stub *(downloads ~120+ MB)* | Fully offline `4.6 MB` setup |
-| **Cold Launch to Window Visible** | **68 – 104 ms** *(avg ~82 ms)* | **276 – 474 ms** *(avg ~344 ms)* | **~4.2× faster** startup |
-| **New Tab Page — Processes** | **1 process** *(Native Rust Win32)* | **7 processes** | **−86%** fewer processes |
-| **New Tab Page — Private RAM** | **7.7 – 7.9 MB** | **344.5 – 344.8 MB** | **−97.7% RAM** (**44× less**) |
-| **New Tab Page — Working Set** | **29.1 – 29.4 MB** | **473.9 – 612.7 MB** | **−94.6% RAM** |
-| **1 Web Tab (Wikipedia) — Private RAM** | **238.1 MB** *(7 procs incl. WebView2)* | **300.9 MB** *(7 procs)* | **−20.9% RAM** (`−62.8 MB`) |
-| **1 Web Tab (Wikipedia) — Working Set** | **432.1 MB** | **519.0 MB** | **−16.7% RAM** (`−86.9 MB`) |
+| Metric | **Levser Browser v1.0.0** | **Brave v159.1.101.68** | **Chrome v159.0.8154.113** | Levser Advantage |
+| :--- | :---: | :---: | :---: | :--- |
+| **App Disk Footprint** | **3.98 MB** *(reuses Windows WebView2\*)* | **1,113.4 MB** (`1.11 GB`) | **535.1 MB** | **134× – 278× smaller** app binary |
+| **Offline Installer Size** | **4.60 MB** (`LevserBrowserSetup.exe`) | ~1.5 MB online stub *(~120+ MB DL)* | ~1.5 MB online stub *(~110+ MB DL)* | Fully offline `4.6 MB` wizard |
+| **Cold Launch to Window Visible** | **68 – 104 ms** *(avg ~82 ms)* | **276 – 474 ms** *(avg ~344 ms)* | **246 – 529 ms** *(avg ~352 ms)* | **~4.2× – 4.3× faster** startup |
+| **New Tab Page — Processes** | **1 process** *(Native Rust Win32)* | **7 processes** | **14 processes** | **−86%** vs Brave · **−93%** vs Chrome |
+| **New Tab Page — Private RAM** | **7.7 – 7.9 MB** | **344.5 – 344.8 MB** | **426.2 – 426.8 MB** | **−97.7%** vs Brave · **−98.2%** vs Chrome |
+| **New Tab Page — Working Set** | **29.1 – 29.4 MB** | **473.9 – 612.7 MB** | **793.9 – 796.4 MB** | **−94.6%** vs Brave · **−96.3%** vs Chrome |
+| **1 Web Tab (Wikipedia) — Processes** | **7 processes** *(incl. WebView2)* | **7 processes** | **13 processes** | **−46%** fewer processes vs Chrome |
+| **1 Web Tab (Wikipedia) — Private RAM** | **238.1 MB** | **300.9 MB** | **447.7 MB** | **−20.9%** vs Brave · **−46.8%** vs Chrome |
+| **1 Web Tab (Wikipedia) — Working Set** | **432.1 MB** | **519.0 MB** | **779.6 MB** | **−16.7%** vs Brave · **−44.6%** vs Chrome |
 
-*\*Transparency note: Levser achieves its tiny `~4 MB` footprint by rendering the entire browser shell natively in Rust (Win32/GDI+) and reusing Microsoft's pre-installed Windows WebView2 Runtime for web rendering instead of bundling a separate `~1 GB` Chromium copy. When a web page is opened, WebView2 processes are included in the memory measurements above.*
+*\*Transparency note: Levser achieves its tiny `~4 MB` footprint by rendering the entire browser shell natively in Rust (Win32/GDI+) and reusing Microsoft's pre-installed Windows WebView2 Runtime for web rendering instead of bundling a separate `535 MB – 1.1 GB` Chromium copy. When a web page is opened, WebView2 processes are fully included in the memory measurements above.*
 
 ### Feature Comparison
 
-| Feature | **Levser Browser** | **Brave Browser** |
-| :--- | :---: | :---: |
-| **UI & Shell Language** | **100% Native Rust (Win32 + GDI+)** | C++ Chromium Views |
-| **Ad & Tracker Blocker** | **Brave `adblock-rust` (`0.14`)** + custom `.txt` lists | **Brave `adblock-rust`** (full regional lists built-in) |
-| **Chrome Web Store Extensions** | Supported (CRX3, `.crx`, unpacked) | Full native Chromium extension API |
-| **Lazy Web Engine on Startup** | **Yes** (`0 MB` web engine until browsing) | No (loads full Chromium immediately) |
-| **Automatic Tab Sleep & RAM Ceiling** | **Yes** (`20s` sleep, `10m` unload, `500 MB` limit, `EmptyWorkingSet`) | Memory Saver (less aggressive) |
-| **One-Click Douse All Background Tabs** | **Yes** (`Ctrl+Shift+D`) | No |
-| **Self-Closing Ghost Tabs** | **Yes** (`Ctrl+Shift+E`, auto-burns timer) | No (standard Private/Tor windows) |
-| **No Crypto / Rewards / AI Bloat** | **Clean & Zero Bloat** | Includes Brave Wallet, Leo AI, Rewards, News |
-| **Platforms** | Windows 10 / 11 | Windows, macOS, Linux, Android, iOS |
-| **Built-in Tor & Cross-Device Sync** | Google Drive sync (Windows) | Built-in Brave Sync + Tor Private Windows |
+| Feature | **Levser Browser** | **Brave Browser** | **Google Chrome** |
+| :--- | :---: | :---: | :---: |
+| **UI & Shell Language** | **100% Native Rust (Win32 + GDI+)** | C++ Chromium Views | C++ Chromium Views |
+| **Built-in Ad & Tracker Blocker** | **Brave `adblock-rust` (`0.14`)** + custom `.txt` | **Brave `adblock-rust`** (full lists) | None (requires extension; MV3 limits) |
+| **Chrome Web Store Extensions** | Supported (CRX3, `.crx`, unpacked) | Full native Chromium API | Full native Chromium API |
+| **Lazy Web Engine on Startup** | **Yes** (`0 MB` web engine on Home) | No | No |
+| **Auto Tab Sleep & RAM Ceiling** | **Yes** (`20s` sleep, `10m` unload, `500 MB` limit, `EmptyWorkingSet`) | Memory Saver | Memory Saver |
+| **One-Click Douse All Tabs** | **Yes** (`Ctrl+Shift+D`) | No | No |
+| **Self-Closing Ghost Tabs** | **Yes** (`Ctrl+Shift+E`, timer) | No (Private / Tor) | No (Incognito) |
+| **Zero Telemetry / Crypto / AI Bloat** | **Clean & Zero Bloat** | Wallet, Leo AI, Rewards, News | Google telemetry & Gemini integration |
+| **Platforms** | Windows 10 / 11 | Win, macOS, Linux, iOS, Android | Win, macOS, Linux, iOS, Android |
 
 ### Honest Summary
 
-- **Where Levser wins:** Instant ~80 ms startup, `~7.8 MB` idle memory on the start page (vs `~345 MB` in Brave), `~21%` lower RAM even on active web tabs, aggressive automatic tab sleeping & RAM trimming, `4.6 MB` offline installer, and zero crypto/AI/news bloat.
-- **Where Brave wins:** Cross-platform support (macOS/Linux/iOS/Android), full native Chrome extension API edge-cases, built-in Tor windows, out-of-the-box regional adblock filter subscriptions (`80,000+` rules vs Levser's `3,749` built-in + user-extensible `.txt` lists), and Brave Sync across devices.
+- **Where Levser wins:** Instant `~82 ms` startup, `~7.8 MB` idle memory on the start page (vs `~345 MB` in Brave and `~426 MB` in Chrome), **`46.8%` less RAM than Chrome** and **`20.9%` less RAM than Brave** even on an active web page, aggressive automatic tab sleeping & RAM trimming, `4.6 MB` offline installer, built-in `adblock-rust`, and zero telemetry/crypto/AI bloat.
+- **Where Brave wins:** Cross-platform support, built-in Tor windows, out-of-the-box regional adblock lists (`80,000+` rules vs Levser's `3,749` built-in + user `.txt` lists), and Brave Sync across devices.
+- **Where Chrome wins:** Cross-platform support, deepest Google ecosystem sync (passwords, payment methods, Passkeys), and 100% compatibility with every Chrome extension API edge-case.
 
 ---
 
